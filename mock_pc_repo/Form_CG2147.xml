@@ -1,0 +1,5 @@
+<FormPattern code="CG2147" formNumber="CG 21 47" edition="12 26">
+  <Description>Employment-Related Practices Exclusion</Description>
+  <InferenceType>GenericInference</InferenceType>
+  <AvailabilityScript>policyLine.BaseState == Jurisdiction.TC_VA</AvailabilityScript>
+</FormPattern>

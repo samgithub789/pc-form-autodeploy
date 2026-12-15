@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head><title>Guidewire PolicyCenter - Coverages & Forms (QA Lower Env)</title></head>
+<body style="font-family: system-ui, sans-serif; padding: 24px; max-width: 850px;">
+  <div style="background: #1e293b; color: white; padding: 12px 18px; border-radius: 6px; display: flex; justify-content: space-between;">
+    <strong>Guidewire PolicyCenter (QA Lower Env) — Commercial Property</strong>
+    <span>Submission #004918273 | State: VA</span>
+  </div>
+
+  <!-- Tabs matching your exact workflow -->
+  <div style="display: flex; gap: 8px; margin-top: 16px; border-bottom: 2px solid #cbd5e1; padding-bottom: 8px;">
+    <button id="tab-additional" onclick="switchTab('Additional Coverages')" style="padding: 8px 14px; font-weight: 600; cursor: pointer;">Additional Coverages</button>
+    <button id="tab-exclusions" onclick="switchTab('Exclusions & Conditions')" style="padding: 8px 14px; font-weight: 600; cursor: pointer;">Exclusions &amp; Conditions</button>
+  </div>
+
+  <div style="margin-top: 16px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 6px;">
+    <h3 id="activeTabTitle" style="margin-top: 0;">Additional Coverages</h3>
+    <div style="display: flex; gap: 10px;">
+      <input id="coverageSearchInput" placeholder="Search coverage or endorsement..." style="flex: 1; padding: 8px;" />
+      <button id="addCoverageBtn" onclick="addCoverage()" style="background: #2563eb; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Search &amp; Add</button>
+    </div>
+
+    <div id="addedCoveragesList" style="margin-top: 14px; font-size: 14px; color: #334155;"></div>
+  </div>
+
+  <!-- Attached Forms Schedule -->
+  <div style="margin-top: 20px; padding: 16px; border: 1px solid #cbd5e1; border-radius: 6px; background: #f8fafc;">
+    <h3 style="margin-top: 0;">Attached Policy Forms Schedule (Auto-Inferred)</h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+      <thead>
+        <tr style="text-align: left; border-bottom: 2px solid #94a3b8;">
+          <th style="padding: 8px;">Form Number</th>
+          <th style="padding: 8px;">Edition</th>
+          <th style="padding: 8px;">Form Title</th>
+          <th style="padding: 8px;">Source Tab</th>
+        </tr>
+      </thead>
+      <tbody id="formsTableBody">
+        <tr>
+          <td style="padding: 8px;">CP 00 10</td>
+          <td style="padding: 8px;">10 12</td>
+          <td style="padding: 8px;">Building and Personal Property Coverage Form</td>
+          <td style="padding: 8px;">Base Coverage</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    // Deployed form rule injected by CI/CD lower-env deployment
+    const deployedRule = params.get('deployedRule') ? JSON.parse(decodeURIComponent(params.get('deployedRule'))) : null;
+    let currentTab = 'Additional Coverages';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.getElementById('activeTabTitle').innerText = tabName;
+    }
+
+    function addCoverage() {
+      const query = document.getElementById('coverageSearchInput').value.trim();
+      if (!query) return;
+
+      const list = document.getElementById('addedCoveragesList');
+      list.innerHTML += `<div>✓ Added Coverage on <b>${currentTab}</b>: ${query}</div>`;
+
+      // Check if deployed PolicyCenter Gosu inference rule matches tab + trigger
+      if (
+        deployedRule &&
+        deployedRule.target_tab === currentTab &&
+        query.toLowerCase().includes(deployedRule.coverage_trigger.toLowerCase())
+      ) {
+        const tbody = document.getElementById('formsTableBody');
+        tbody.innerHTML += `
+          <tr id="row-${deployedRule.form_number.replace(/\s+/g, '')}" style="background: #dcfce7; font-weight: 600;">
+            <td style="padding: 8px;">${deployedRule.form_number}</td>
+            <td style="padding: 8px;">${deployedRule.edition_date}</td>
+            <td style="padding: 8px;">${deployedRule.form_title}</td>
+            <td style="padding: 8px;">${deployedRule.target_tab}</td>
+          </tr>
+        `;
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<FormPattern code="CP1038" formNumber="CP 10 38" edition="09 26">
+  <Description>Discharge From Sewer, Drain Or Sump Endorsement</Description>
+  <InferenceType>GenericInference</InferenceType>
+  <AvailabilityScript>policyLine.BaseState == Jurisdiction.TC_VA</AvailabilityScript>
+</FormPattern>
